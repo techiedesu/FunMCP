@@ -32,6 +32,10 @@ For unattended installs that you script yourself, `--yes` takes the default answ
 - **From 0.2.0** (a zip linked with `omp plugin link`): run `omp plugin uninstall funmcp`, then install as above. A settings file named in `FUNMCP_CONFIG` keeps working after `/funmcp accept`.
 - **A `funmcp` entry you or an earlier installer wrote:** run the new release with `upgrade`. It installs beside the old version, copies the settings (the old file stays), offers to ask before irreversible tools, shows everything it will serve, and changes only that entry, keeping a backup. `undo` goes back.
 
+## Checksums
+
+Each release lists the SHA-256 of its files in `SHA256SUMS`, and published files are never replaced, so an install address always serves the same bytes. To check them, download `funmcp.tgz` and `SHA256SUMS` from the release page into one directory, then run `sha256sum --check --ignore-missing SHA256SUMS` (Linux), `shasum -a 256 --check --ignore-missing SHA256SUMS` (macOS), or in PowerShell compare `(Get-FileHash funmcp.tgz).Hash` with the line for `funmcp.tgz`.
+
 ## What setup does
 
 It reads the servers of oh-my-pi (`~/.omp/agent/mcp.json` and `.mcp.json`), Claude Code (`~/.claude.json`, user scope) or Cursor (`~/.cursor/mcp.json`). A server goes behind FunMCP only if its tools could be listed through the new gateway. Listing does not prove that its sign-in works, so make one read afterwards.

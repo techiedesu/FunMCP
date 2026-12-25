@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmod, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, readdir, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { test } from 'node:test';
@@ -311,6 +311,27 @@ test('status and accept act on the settings they are pointed at, and say which',
   assert.equal(JSON.parse(await readFile(configPath, 'utf8')).mcpServers.funmcp.env?.FUNMCP_CONFIG, undefined);
 });
 
+test('a settings file named by another path still finds the registration that reads it', async t => {
+  const { dir, state, env } = await installation(t);
+  const own = join(dir, 'owned');
+  await mkdir(own);
+  const policy = join(own, 'settings.json');
+  // The server needs a variable that only the registration carries.
+  await writeFile(policy, JSON.stringify({ servers: [{ name: 'books', command: process.execPath, args: [upstream, 'stdio', state], envFromEnv: { FIXTURE_MODE: 'ONLY_IN_REGISTRATION' }, allow: ['lookup'] }] }));
+  await writeFile(join(dir, '.omp', 'agent', 'mcp.json'), JSON.stringify({ mcpServers: { funmcp: { command: 'funmcp', env: { FUNMCP_CONFIG: policy, ONLY_IN_REGISTRATION: 'set' } } } }));
+  await symlink(own, join(dir, 'link'), 'junction');
+  const other = join(dir, 'link', 'settings.json');
+  const cli = (...args) => {
+    const result = spawnSync(process.execPath, [join(root, 'bin/funmcp.mjs'), ...args], { env, encoding: 'utf8', timeout: 60_000 });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    return result.stdout;
+  };
+  for (const path of [other, ...(process.platform === 'win32' ? [other.toUpperCase()] : [])]) {
+    cli('accept', '--yes', '--policy', path);
+    assert.match(cli('status', '--policy', path), /books: reachable, 1 tools usable\./);
+  }
+});
+
 test('accept shows what changed in the settings, without secrets, and notices an edit made meanwhile', async t => {
   const { dir, home, books, env, run, setup, json } = await installation(t);
   setup();
@@ -415,4 +436,12 @@ test('upgrade moves a hand-installed registration to this version and back', asy
   const undone = spawnSync(process.execPath, [join(root, 'bin/funmcp.mjs'), 'undo', '--yes'], { env: userEnv, encoding: 'utf8', timeout: 60_000 });
   assert.match(undone.stdout + undone.stderr, /Undone/);
   assert.equal(await readFile(configPath, 'utf8'), original);
+
+  // Edited after the upgrade, then undone and upgraded again: the edit is not lost.
+  const edited = `${await readFile(installed, 'utf8')}\n `;
+  await writeFile(installed, edited);
+  const again = upgrade([true, true]).join('\n');
+  const copy = /Your edited settings are kept in (.+)/.exec(again)?.[1].trim();
+  assert(copy, again);
+  assert.equal(await readFile(copy, 'utf8'), edited);
 });

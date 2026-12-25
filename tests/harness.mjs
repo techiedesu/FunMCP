@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -133,7 +133,8 @@ export function client(t, config, { fixtureRoot, env, ...options } = {}) {
 export const revisions = page => Object.fromEntries(page.tools.map(({ id, revision }) => [id, revision]));
 
 export async function layout(t) {
-  const dir = await mkdtemp(join(tmpdir(), 'funmcp-'));
+  // The real name: a runner's TEMP is an 8.3 alias and macOS reaches it through a link; messages show where files are.
+  const dir = await realpath(await mkdtemp(join(tmpdir(), 'funmcp-')));
   defer(t, () => rm(dir, { recursive: true, force: true, maxRetries: 30, retryDelay: 100 }));
   const config = join(dir, 'config.json');
   const state = join(dir, 'state.json');

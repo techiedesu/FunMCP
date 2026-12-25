@@ -27,7 +27,7 @@ Then restart the client.
 
 **Other clients:** run that command with `install` instead of `setup` and add the server it prints ([settings](docs/reference.md#settings)).
 
-oh-my-pi needs nothing else; other clients need Node.js 22 or later.
+oh-my-pi needs nothing else; other clients need Node.js 22 or later. To check a download first, see [checksums](docs/reference.md#checksums).
 
 ## Install with an agent
 
