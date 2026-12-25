@@ -70,7 +70,7 @@ export async function connect(t, command, args, env = process.env, { capabilitie
   });
   const request = (method, params) => new Promise((resolve, reject) => {
     const key = ++id;
-    const timer = setTimeout(() => { pending.delete(key); reject(new Error(`${method} timed out: ${stderr()}`)); }, 18_000);
+    const timer = setTimeout(() => { pending.delete(key); reject(new Error(`${method} timed out: ${stderr()}`)); }, process.env.CI ? 90_000 : 18_000); // Hosted Intel Macs need over 15 s for one Python run.
     pending.set(key, (reply, error) => {
       clearTimeout(timer);
       if (error) reject(error);

@@ -277,7 +277,7 @@ test('the command a refusal names resolves it', async t => {
   assert.match(command ?? warnings[0], /funmcp\.mjs" accept --policy /);
   // The terminal that runs it has none of the gateway's variables.
   const { FUNMCP_CONFIG, ...terminal } = env;
-  const run = spawnSync(`${command} --yes`, { shell: true, env: terminal, encoding: 'utf8', timeout: 60_000 });
+  const run = spawnSync(`${command} --yes`, { shell: true, env: terminal, encoding: 'utf8', timeout: process.env.CI ? 240_000 : 60_000 });
   assert.equal(run.status, 0, run.stdout + run.stderr);
   const page = await c.read('search', { query: 'books/lookup' });
   assert.equal((await c.read('execute', { tools: revisions(page), code: invoke('lookup', 'now') })).text, 'lookup:now');

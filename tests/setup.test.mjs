@@ -20,7 +20,7 @@ test('setup moves only what it may and can list, accept and undo keep the person
   await writeFile(join(configDir, '.mcp.json'), JSON.stringify({ mcpServers: { extra: fixture } }));
 
   const cli = (...args) => {
-    const result = spawnSync(process.execPath, [join(root, 'bin/funmcp.mjs'), ...args], { env: { ...process.env, HOME: dir, USERPROFILE: dir, PI_CODING_AGENT_DIR: configDir, FUNMCP_HOME: home }, encoding: 'utf8', timeout: 60_000 });
+    const result = spawnSync(process.execPath, [join(root, 'bin/funmcp.mjs'), ...args], { env: { ...process.env, HOME: dir, USERPROFILE: dir, PI_CODING_AGENT_DIR: configDir, FUNMCP_HOME: home }, encoding: 'utf8', timeout: process.env.CI ? 240_000 : 60_000 });
     const output = result.stdout + result.stderr;
     assert.doesNotMatch(output, /literal-private-value|private-header/);
     return { status: result.status, output };
@@ -136,7 +136,7 @@ async function installation(t, client = 'omp') {
   await writeFile(configPath, original);
   const env = { ...process.env, HOME: dir, USERPROFILE: dir, PI_CODING_AGENT_DIR: join(dir, '.omp', 'agent'), FUNMCP_HOME: home };
   const run = (...args) => {
-    const result = spawnSync(process.execPath, [join(root, 'bin/funmcp.mjs'), ...args], { env, encoding: 'utf8', timeout: 60_000 });
+    const result = spawnSync(process.execPath, [join(root, 'bin/funmcp.mjs'), ...args], { env, encoding: 'utf8', timeout: process.env.CI ? 240_000 : 60_000 });
     const output = result.stdout + result.stderr;
     assert.equal(result.status, 0, output);
     return output;
@@ -152,7 +152,7 @@ function scripted(env, body) {
     const seen = [];
     ${body}
     process.stdout.write('\\n' + JSON.stringify(seen));`;
-  const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], { env, encoding: 'utf8', timeout: 90_000 });
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], { env, encoding: 'utf8', timeout: process.env.CI ? 240_000 : 90_000 });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   return JSON.parse(result.stdout.trim().split('\n').at(-1));
 }
@@ -201,7 +201,7 @@ test('a setup that dies part way can be undone', async t => {
     const script = `const { setup } = await import(${JSON.stringify(pathToFileURL(join(root, 'lib/setup.mjs')).href)});
       const ui = { print() {}, confirm: async (_, fallback) => fallback, choose: async (_, names) => names };
       await setup(ui, { client: 'omp', config: ${JSON.stringify(configPath)}, checkpoint: step => { if (step === '${step}') process.exit(3); } });`;
-    const died = spawnSync(process.execPath, ['--input-type=module', '-e', script], { env, encoding: 'utf8', timeout: 60_000 });
+    const died = spawnSync(process.execPath, ['--input-type=module', '-e', script], { env, encoding: 'utf8', timeout: process.env.CI ? 240_000 : 60_000 });
     assert.equal(died.status, 3, `${step}: ${died.stderr}`);
     assert.match(run('status'), /The last setup did not finish/, step);
     run('undo', '--yes');
@@ -290,7 +290,7 @@ test('status and accept act on the settings they are pointed at, and say which',
   await writeFile(otherClient, JSON.stringify({ mcpServers: { funmcp: { command: 'funmcp', env: { FUNMCP_CONFIG: byClient } } } }));
 
   const cli = (args, extra) => {
-    const result = spawnSync(process.execPath, [join(root, 'bin/funmcp.mjs'), ...args], { env: { ...env, ...extra }, encoding: 'utf8', timeout: 60_000 });
+    const result = spawnSync(process.execPath, [join(root, 'bin/funmcp.mjs'), ...args], { env: { ...env, ...extra }, encoding: 'utf8', timeout: process.env.CI ? 240_000 : 60_000 });
     assert.equal(result.status, 0, result.stdout + result.stderr);
     return result.stdout;
   };
@@ -322,7 +322,7 @@ test('a settings file named by another path still finds the registration that re
   await symlink(own, join(dir, 'link'), 'junction');
   const other = join(dir, 'link', 'settings.json');
   const cli = (...args) => {
-    const result = spawnSync(process.execPath, [join(root, 'bin/funmcp.mjs'), ...args], { env, encoding: 'utf8', timeout: 60_000 });
+    const result = spawnSync(process.execPath, [join(root, 'bin/funmcp.mjs'), ...args], { env, encoding: 'utf8', timeout: process.env.CI ? 240_000 : 60_000 });
     assert.equal(result.status, 0, result.stdout + result.stderr);
     return result.stdout;
   };
@@ -373,7 +373,7 @@ test('a copy installed for other clients serves on its own', async t => {
   const local = join(dir, 'local');
   const userEnv = { ...env, LOCALAPPDATA: local, XDG_DATA_HOME: local };
   delete userEnv.FUNMCP_GATEWAY;
-  const result = spawnSync(process.execPath, [join(root, 'bin/funmcp.mjs'), 'install'], { env: userEnv, encoding: 'utf8', timeout: 90_000 });
+  const result = spawnSync(process.execPath, [join(root, 'bin/funmcp.mjs'), 'install'], { env: userEnv, encoding: 'utf8', timeout: process.env.CI ? 240_000 : 90_000 });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const launcher = /"([^"]*bin[\\/]funmcp\.mjs)"/.exec(result.stdout)?.[1];
   assert(launcher?.startsWith(join(local, 'funmcp', 'versions')), result.stdout);
@@ -433,7 +433,7 @@ test('upgrade moves a hand-installed registration to this version and back', asy
   const page = await gateway.read('search', { query: 'books/lookup' });
   assert.equal((await gateway.read('execute', { tools: revisions(page), code: "return call('books/lookup', {query: 'up'}).text;" })), 'lookup:up');
 
-  const undone = spawnSync(process.execPath, [join(root, 'bin/funmcp.mjs'), 'undo', '--yes'], { env: userEnv, encoding: 'utf8', timeout: 60_000 });
+  const undone = spawnSync(process.execPath, [join(root, 'bin/funmcp.mjs'), 'undo', '--yes'], { env: userEnv, encoding: 'utf8', timeout: process.env.CI ? 240_000 : 60_000 });
   assert.match(undone.stdout + undone.stderr, /Undone/);
   assert.equal(await readFile(configPath, 'utf8'), original);
 

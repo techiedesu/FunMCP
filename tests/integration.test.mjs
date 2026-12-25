@@ -124,7 +124,7 @@ with subprocess.Popen([sys.argv[2], sys.argv[3], 'stdio', sys.argv[4]], stdin=su
     assert asyncio.run(api.execute('books/lookup', {'query':'book'})) == {'text':'lookup:book','version':1}
     server.stdin.close()
 `;
-  const python = spawnSync(process.env.PYTHON || 'python', ['-', join(root, 'clients/python'), process.execPath, upstream, state], { input: probe, encoding: 'utf8', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' }, timeout: 8000 });
+  const python = spawnSync(process.env.PYTHON || 'python', ['-', join(root, 'clients/python'), process.execPath, upstream, state], { input: probe, encoding: 'utf8', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' }, timeout: process.env.CI ? 60_000 : 8000 });
   assert.equal(python.status, 0, python.stderr || String(python.error));
 });
 
@@ -152,7 +152,7 @@ let run = task {
 run.GetAwaiter().GetResult()
 `),
   ]);
-  const dotnet = spawnSync('dotnet', ['run', '--project', join(dir, 'Proxy.fsproj'), '-c', 'Release'], { cwd: root, encoding: 'utf8', timeout: 30_000 });
+  const dotnet = spawnSync('dotnet', ['run', '--project', join(dir, 'Proxy.fsproj'), '-c', 'Release'], { cwd: root, encoding: 'utf8', timeout: process.env.CI ? 120_000 : 30_000 });
   assert.equal(dotnet.status, 0, `${dotnet.stdout}\n${dotnet.stderr}\n${dotnet.error ?? ''}`);
   assert.match(dotnet.stdout, /lookup:book:1/);
 });
