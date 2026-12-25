@@ -2,9 +2,12 @@
 
 **Many MCP servers, two tools.** For people whose coding agent has more tools than it can sensibly use: FunMCP sits in front of your MCP servers, and the agent gets back only what it asked for.
 
-[![Release](https://img.shields.io/github/v/release/techiedesu/FunMCP?color=3ad6e8)](https://github.com/techiedesu/FunMCP/releases/latest) [![License: MIT](https://img.shields.io/badge/license-MIT-5fe0a0)](LICENSE) ![Windows, Linux, macOS](https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20macOS-93a1b5)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/tools-dark.svg">
+  <img src="assets/tools-light.svg" width="100%" alt="Each square is one tool: 347 tools across six MCP servers without FunMCP, two with it, search and execute.">
+</picture>
 
-<img src="assets/before-after.svg" width="100%" alt="Before: the agent carries 347 tools from six MCP servers. With FunMCP it sees two, search and execute, and FunMCP talks to the servers.">
+<sub>One square is one tool, counted on a real setup with six MCP servers.</sub>
 
 ## Install
 
@@ -22,7 +25,7 @@ Then run `/funmcp setup` in a session and restart oh-my-pi.
 npx -y https://github.com/techiedesu/FunMCP/releases/download/v0.4.0/funmcp.tgz setup
 ```
 
-Then restart the client. For any other MCP client use `install` instead of `setup` and add the server it prints ([settings](docs/reference.md#settings), [checksums](docs/reference.md#checksums)).
+Then restart the client. Releases run on Windows and Linux (x64) and on Macs with Apple silicon. For any other MCP client use `install` instead of `setup` and add the server it prints ([settings](docs/reference.md#settings), [checksums](docs/reference.md#checksums)).
 
 <details>
 <summary><b>Let your agent install it</b></summary>
@@ -35,13 +38,29 @@ Paste this:
 
 ## How it works
 
-<img src="assets/how-it-works.svg" width="100%" alt="You ask which merge requests are waiting on CI. Search finds the right tool, execute runs one short script, and only the two titles enter the chat.">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/flow-dark.svg">
+  <img src="assets/flow-light.svg" width="100%" alt="The agent searches, sends one short script, FunMCP calls your servers, and only the two titles you asked for return to the agent.">
+</picture>
 
-You talk to your agent as before. It searches for a tool, sends a short script that calls it, and gets the answer without the full replies in between.
+You ask as before: “Which open merge requests are waiting on CI?” The script runs in a sandbox without files or network and can call only the tools you allowed.
 
 ## You stay in control
 
-<img src="assets/safety.svg" width="100%" alt="FunMCP asks before irreversible calls and shows the server, the tool and every argument. New or changed tools are blocked until you accept them, calls are never repeated, and setup can be undone.">
+Before deleting something or making another irreversible call, FunMCP asks you and shows every argument:
+
+```text
+Send this call?
+
+- Server: gitlab
+- Tool: delete_branch
+
+Arguments:
+- project = "shop/website"
+- branch = "release-2"
+```
+
+New or changed tools stay blocked until you accept them. If a reply gets lost, FunMCP says so and does not send the call again.
 
 You choose which servers and tools the agent may use. FunMCP cannot stop other programs that run under your account, so give servers tokens with the fewest rights they need ([safety](docs/safety.md)).
 

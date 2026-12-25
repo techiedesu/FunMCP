@@ -1,9 +1,9 @@
 name: Release
-# Pull requests build, test and smoke-test exactly what a tag would publish; only a tag creates the release.
+# A tag builds, tests, smoke-tests and publishes. Run it by hand to rehearse a release; only a tag creates one.
 on:
   push:
     tags: ['v*']
-  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -14,9 +14,7 @@ jobs:
         include:
           - { os: windows-latest, rid: win-x64 }
           - { os: ubuntu-latest, rid: linux-x64 }
-          - { os: ubuntu-24.04-arm, rid: linux-arm64 }
           - { os: macos-latest, rid: osx-arm64 }
-          - { os: macos-15-intel, rid: osx-x64 }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -80,7 +78,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel]
+        os: [windows-latest, ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
