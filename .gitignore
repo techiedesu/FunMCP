@@ -1,6 +1,7 @@
 /artifacts/
 /node_modules/
 **/bin/
+!/bin/
 **/obj/
 /funmcp.local.json
 /.env

@@ -6,11 +6,16 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Catalog.fs" />
+    <Compile Include="Review.fs" />
+    <Compile Include="Mask.fs" />
+    <Compile Include="Activity.fs" />
+    <Compile Include="Pool.fs" />
     <Compile Include="Bindings.fs" />
     <Compile Include="OpenApi.fs" />
     <Compile Include="Runner.fs" />
+    <Compile Include="Inspect.fs" />
     <Compile Include="Program.fs" />
-    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.0" />
     <PackageReference Include="ModelContextProtocol" Version="2.3.0" />
     <PackageReference Include="TDesu.FSharp" Version="3.0.1" />
   </ItemGroup>

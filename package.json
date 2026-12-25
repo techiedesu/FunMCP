@@ -1,17 +1,51 @@
 {
   "name": "funmcp",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "private": true,
-  "description": "Code Mode for explicitly allowed MCP tools",
+  "description": "One MCP server in front of all your MCP servers: two tools for the agent, and only the result it asked for",
   "license": "MIT",
-  "engines": { "node": ">=22" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/techiedesu/FunMCP.git"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "code-mode",
+    "agents",
+    "oh-my-pi",
+    "claude-code",
+    "cursor",
+    "codex"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "funmcp": "bin/funmcp.mjs"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "omp",
+    "sandbox/run.mjs",
+    "skills",
+    ".mcp.json"
+  ],
   "scripts": {
     "build": "dotnet publish src/FunMCP -c Release",
+    "package": "node scripts/build-release.mjs",
     "setup:python": "python sandbox/setup-python.py",
     "format": "dotnet funtomatoes src",
     "format:check": "dotnet funtomatoes --check src",
-    "test": "node --test tests/integration.test.mjs"
+    "test": "node --test tests/*.test.mjs"
   },
-  "omp": { "extensions": ["omp/funmcp.ts"] },
-  "dependencies": { "quickjs-emscripten": "0.32.0" }
+  "omp": {
+    "extensions": [
+      "omp/funmcp.ts"
+    ]
+  },
+  "dependencies": {
+    "quickjs-emscripten": "0.32.0"
+  }
 }
