@@ -1,15 +1,14 @@
 # FunMCP
 
-One MCP server in front of all your others: the agent sees two tools and gets back only what it asked for.
+**Many MCP servers, two tools.** For people whose coding agent has more tools than it can sensibly use: FunMCP sits in front of your MCP servers, and the agent gets back only what it asked for.
 
-**You ask:** "Which open merge requests are waiting on CI?"
+[![Release](https://img.shields.io/github/v/release/techiedesu/FunMCP?color=3ad6e8)](https://github.com/techiedesu/FunMCP/releases/latest) [![License: MIT](https://img.shields.io/badge/license-MIT-5fe0a0)](LICENSE) ![Windows, Linux, macOS](https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20macOS-93a1b5)
 
-- **Before:** the agent carries every tool of every server and reads each full reply.
-- **After:** it finds the tools it needs, runs one script and receives only the titles.
+<img src="assets/before-after.svg" width="100%" alt="Before: the agent carries 347 tools from six MCP servers. With FunMCP it sees two, search and execute, and FunMCP talks to the servers.">
 
-## Install yourself
+## Install
 
-**oh-my-pi:**
+**oh-my-pi**
 
 ```sh
 omp plugin install https://github.com/techiedesu/FunMCP/releases/download/v0.4.0/funmcp.tgz
@@ -17,32 +16,43 @@ omp plugin install https://github.com/techiedesu/FunMCP/releases/download/v0.4.0
 
 Then run `/funmcp setup` in a session and restart oh-my-pi.
 
-**Claude Code or Cursor:**
+**Claude Code or Cursor** (needs Node.js 22 or later)
 
 ```sh
 npx -y https://github.com/techiedesu/FunMCP/releases/download/v0.4.0/funmcp.tgz setup
 ```
 
-Then restart the client.
+Then restart the client. For any other MCP client use `install` instead of `setup` and add the server it prints ([settings](docs/reference.md#settings), [checksums](docs/reference.md#checksums)).
 
-**Other clients:** run that command with `install` instead of `setup` and add the server it prints ([settings](docs/reference.md#settings)).
-
-oh-my-pi needs nothing else; other clients need Node.js 22 or later. To check a download first, see [checksums](docs/reference.md#checksums).
-
-## Install with an agent
+<details>
+<summary><b>Let your agent install it</b></summary>
 
 Paste this:
 
 > Set up FunMCP. In oh-my-pi run `omp plugin install https://github.com/techiedesu/FunMCP/releases/download/v0.4.0/funmcp.tgz`; in Claude Code or Cursor run `npx -y https://github.com/techiedesu/FunMCP/releases/download/v0.4.0/funmcp.tgz --version` to fetch it. Then ask me to run setup myself and choose: `/funmcp setup` in oh-my-pi, otherwise that `npx` command with `setup` in my own terminal. Do not run it for me.
 
+</details>
+
 ## How it works
 
-FunMCP connects to your servers for the agent. The agent searches for tools and sends a short script that calls them. Only the script's answer enters the conversation.
+<img src="assets/how-it-works.svg" width="100%" alt="You ask which merge requests are waiting on CI. Search finds the right tool, execute runs one short script, and only the two titles enter the chat.">
 
-FunMCP asks before irreversible calls and blocks new or changed tools until you accept them. It cannot stop programs running as you, so use least-privilege tokens ([safety](docs/safety.md)).
+You talk to your agent as before. It searches for a tool, sends a short script that calls it, and gets the answer without the full replies in between.
+
+## You stay in control
+
+<img src="assets/safety.svg" width="100%" alt="FunMCP asks before irreversible calls and shows the server, the tool and every argument. New or changed tools are blocked until you accept them, calls are never repeated, and setup can be undone.">
+
+You choose which servers and tools the agent may use. FunMCP cannot stop other programs that run under your account, so give servers tokens with the fewest rights they need ([safety](docs/safety.md)).
 
 ## Undo and uninstall
 
-In oh-my-pi run `/funmcp undo`, then `omp plugin uninstall funmcp`. Elsewhere run `npx -y https://github.com/techiedesu/FunMCP/releases/download/v0.4.0/funmcp.tgz undo`.
+oh-my-pi: `/funmcp undo`, then `omp plugin uninstall funmcp`. Elsewhere:
 
-**More details:** [reference](docs/reference.md) · [safety](docs/safety.md) · [development](docs/development.md) · MIT licensed
+```sh
+npx -y https://github.com/techiedesu/FunMCP/releases/download/v0.4.0/funmcp.tgz undo
+```
+
+---
+
+[Reference](docs/reference.md) · [Safety](docs/safety.md) · [Development](docs/development.md) · [Report a problem](https://github.com/techiedesu/FunMCP/issues) · MIT
