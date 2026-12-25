@@ -12,7 +12,7 @@ One MCP server in front of all your others: the agent sees two tools and gets ba
 **oh-my-pi:**
 
 ```sh
-omp plugin install https://github.com/techiedesu/TDesu.FunMCP/releases/download/v0.4.0/funmcp.tgz
+omp plugin install https://github.com/techiedesu/FunMCP/releases/download/v0.4.0/funmcp.tgz
 ```
 
 Then run `/funmcp setup` in a session and restart oh-my-pi.
@@ -20,7 +20,7 @@ Then run `/funmcp setup` in a session and restart oh-my-pi.
 **Claude Code or Cursor:**
 
 ```sh
-npx -y https://github.com/techiedesu/TDesu.FunMCP/releases/download/v0.4.0/funmcp.tgz setup
+npx -y https://github.com/techiedesu/FunMCP/releases/download/v0.4.0/funmcp.tgz setup
 ```
 
 Then restart the client.
@@ -33,7 +33,7 @@ oh-my-pi needs nothing else; other clients need Node.js 22 or later. To check a 
 
 Paste this:
 
-> Set up FunMCP. In oh-my-pi run `omp plugin install https://github.com/techiedesu/TDesu.FunMCP/releases/download/v0.4.0/funmcp.tgz`; in Claude Code or Cursor run `npx -y https://github.com/techiedesu/TDesu.FunMCP/releases/download/v0.4.0/funmcp.tgz --version` to fetch it. Then ask me to run setup myself and choose: `/funmcp setup` in oh-my-pi, otherwise that `npx` command with `setup` in my own terminal. Do not run it for me.
+> Set up FunMCP. In oh-my-pi run `omp plugin install https://github.com/techiedesu/FunMCP/releases/download/v0.4.0/funmcp.tgz`; in Claude Code or Cursor run `npx -y https://github.com/techiedesu/FunMCP/releases/download/v0.4.0/funmcp.tgz --version` to fetch it. Then ask me to run setup myself and choose: `/funmcp setup` in oh-my-pi, otherwise that `npx` command with `setup` in my own terminal. Do not run it for me.
 
 ## How it works
 
@@ -43,6 +43,6 @@ FunMCP asks before irreversible calls and blocks new or changed tools until you 
 
 ## Undo and uninstall
 
-In oh-my-pi run `/funmcp undo`, then `omp plugin uninstall funmcp`. Elsewhere run `npx -y https://github.com/techiedesu/TDesu.FunMCP/releases/download/v0.4.0/funmcp.tgz undo`.
+In oh-my-pi run `/funmcp undo`, then `omp plugin uninstall funmcp`. Elsewhere run `npx -y https://github.com/techiedesu/FunMCP/releases/download/v0.4.0/funmcp.tgz undo`.
 
 **More details:** [reference](docs/reference.md) · [safety](docs/safety.md) · [development](docs/development.md) · MIT licensed

@@ -15,7 +15,7 @@
 In a terminal, put the release command before the word, for example:
 
 ```sh
-npx -y https://github.com/techiedesu/TDesu.FunMCP/releases/download/v0.4.0/funmcp.tgz status
+npx -y https://github.com/techiedesu/FunMCP/releases/download/v0.4.0/funmcp.tgz status
 ```
 
 `setup` and `install` leave a copy in `funmcp/versions` under `%LOCALAPPDATA%` (Windows) or `~/.local/share`; `node "<that copy>/bin/funmcp.mjs" status` runs it without downloading again. The messages FunMCP prints name the command that fits your installation.

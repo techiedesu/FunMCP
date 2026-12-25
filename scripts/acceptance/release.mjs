@@ -10,7 +10,7 @@ const root = resolve(import.meta.dirname, '../..');
 
 export async function release(directory) {
   const { version } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
-  const path = `/techiedesu/TDesu.FunMCP/releases/download/v${version}/funmcp.tgz`;
+  const path = `/techiedesu/FunMCP/releases/download/v${version}/funmcp.tgz`;
   const fetched = [];
   const server = createServer((request, response) => {
     const url = new URL(request.url, 'http://127.0.0.1');
