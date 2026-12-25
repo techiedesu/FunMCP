@@ -1,96 +1,13 @@
 import assert from 'node:assert/strict';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { stripTypeScriptTypes } from 'node:module';
 import { createServer } from 'node:net';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createInterface } from 'node:readline';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
-
-const root = import.meta.dirname + '/..';
-const gateway = process.env.FUNMCP_TEST_DLL ?? join(root, 'src/FunMCP/bin/Release/net11.0/publish/FunMCP.dll');
-const upstream = join(root, 'tests/upstream.mjs');
-
-function start(t, command, args, env = process.env) {
-  const child = spawn(command, args, { cwd: root, env, stdio: ['pipe', 'pipe', 'pipe'] });
-  let stderr = '';
-  child.stderr.setEncoding('utf8').on('data', chunk => { stderr = (stderr + chunk).slice(-16_384); });
-  t.after(async () => {
-    if (child.exitCode !== null || child.signalCode !== null) return;
-    const exited = once(child, 'exit');
-    child.kill();
-    await exited;
-  });
-  return { child, stderr: () => stderr, lines: createInterface({ input: child.stdout, crlfDelay: Infinity }) };
-}
-
-async function connect(t, command, args, env = process.env) {
-  const { child, lines, stderr } = start(t, command, args, env);
-  const pending = new Map();
-  let id = 0;
-  const send = frame => child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', ...frame })}\n`);
-  child.on('close', (code, signal) => {
-    const error = new Error(`Gateway exited (${signal ?? code}): ${stderr()}`);
-    for (const receive of pending.values()) receive(null, error);
-    pending.clear();
-  });
-  const request = (method, params) => new Promise((resolve, reject) => {
-    const key = ++id;
-    const timer = setTimeout(() => { pending.delete(key); reject(new Error(`${method} timed out: ${stderr()}`)); }, 18_000);
-    pending.set(key, (reply, error) => {
-      clearTimeout(timer);
-      if (error) reject(error);
-      else if (reply.error) reject(new Error(JSON.stringify(reply.error)));
-      else resolve(reply.result);
-    });
-    send({ id: key, method, params });
-  });
-  lines.on('line', line => {
-    const reply = JSON.parse(line);
-    const receive = pending.get(reply.id);
-    if (receive) {
-      pending.delete(reply.id);
-      receive(reply);
-    }
-  });
-  const initialized = await request('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'integration', version: '1' } });
-  assert.equal(initialized.protocolVersion, '2025-11-25');
-  send({ method: 'notifications/initialized' });
-  const call = (name, args) => request('tools/call', { name, arguments: args });
-  const read = async (name, args) => {
-    const result = await call(name, args);
-    assert.notEqual(result.isError, true, `${JSON.stringify(result.content)}\n${stderr()}`);
-    return JSON.parse(result.content[0].text);
-  };
-  const rejects = async (name, args, expected) => {
-    const result = await call(name, args);
-    assert.equal(result.isError, true);
-    assert.match(result.content[0].text, expected);
-  };
-  return { request, read, rejects };
-}
-
-function client(t, config) {
-  return connect(t, 'dotnet', [gateway], { ...process.env, FUNMCP_ROOT: root, FUNMCP_CONFIG: config, FUNMCP_FIXTURE_TOKEN: 'fixture-token' });
-}
-
-const revisions = page => Object.fromEntries(page.tools.map(({ id, revision }) => [id, revision]));
-
-async function layout(t) {
-  const dir = await mkdtemp(join(tmpdir(), 'funmcp-'));
-  t.after(() => rm(dir, { recursive: true, force: true }));
-  const config = join(dir, 'config.json');
-  const state = join(dir, 'state.json');
-  const setVersion = version => writeFile(state, JSON.stringify({ version }));
-  const stdio = { name: 'books', command: process.execPath, args: [upstream, 'stdio', state], allow: ['lookup', 'details', 'edit', 'notice'] };
-  const configure = (...servers) => writeFile(config, JSON.stringify({ servers }));
-  await setVersion(1);
-  await configure(stdio);
-  return { dir, config, state, stdio, setVersion, configure };
-}
+import { client, connect, layout, revisions, root, start, upstream } from './harness.mjs';
 
 test('discover schemas, filter and compose actual MCP calls across transports', async t => {
   const { config, state, stdio, configure } = await layout(t);
@@ -102,7 +19,7 @@ test('discover schemas, filter and compose actual MCP calls across transports', 
   await c.rejects('search', { limit: 0 }, /limit 1–10/);
   await c.rejects('search', { limit: 11 }, /limit 1–10/);
   await c.rejects('search', { offset: -1 }, /non-negative offset/);
-  assert.equal((await c.read('search', { format: 'summary', limit: 10 })).total, 4);
+  assert.equal((await c.read('search', { format: 'summary', limit: 10 })).total, 5);
 
   const compact = await c.read('search', { query: 'Find', limit: 1 });
   assert.deepEqual(compact.tools[0].args, ['query:string!', 'source:?']);
@@ -121,12 +38,12 @@ test('discover schemas, filter and compose actual MCP calls across transports', 
   const page = await c.read('search', { query: 'Find' });
   const result = await c.read('execute', {
     tools: revisions(page),
-    code: `const a = await call('remote/lookup', {query: 'книга'}); const b = call('books/details', {query: a.text}); return {text: b.text, v: a.version + b.version};`,
+    code: `const a = await call('remote/lookup', {query: 'na\\u00efve \\u4e66'}); const b = call('books/details', {query: a.text}); return {text: b.text, v: a.version + b.version};`,
   });
-  assert.deepEqual(result, { text: 'details:lookup:книга', v: 2 });
+  assert.deepEqual(result, { text: 'details:lookup:na\u00efve \u4e66', v: 2 });
   await c.rejects('execute', { tools: revisions(page), code: `return call('books/unlisted', {query: 'x'});` }, /not declared/);
   const summary = await c.read('search', { format: 'summary' });
-  assert(!summary.tools.some(tool => /\/(edit|unlisted)$/.test(tool.id)));
+  assert(!summary.tools.some(tool => tool.id.endsWith('/unlisted')));
 });
 
 test('gate revisions by connection, live schema and operator policy', async t => {
@@ -147,7 +64,7 @@ test('gate revisions by connection, live schema and operator policy', async t =>
   await a.rejects('execute', { tools: revisions(notice), code: `return call('books/notice', {query: 'x'});` }, /CATALOG_CHANGED: an upstream announced/);
   await configure({ ...stdio, allow: ['details'] });
   assert.equal((await a.read('search', { query: 'books/lookup' })).total, 0);
-  await a.rejects('execute', { ...execute, tools: revisions(fresh) }, /CATALOG_CHANGED/);
+  await a.rejects('execute', { ...execute, tools: revisions(fresh) }, /'books\/lookup' was not called: the policy blocks it/);
   await configure({ ...stdio, name: 'added', allow: ['lookup'] });
   assert.equal((await a.read('search', { query: 'added/lookup' })).tools[0].id, 'added/lookup');
 });
@@ -162,12 +79,12 @@ test('isolate worker globals and bound scripts and output', async t => {
   await c.rejects('execute', { code: `return 'x'.repeat(4096);` }, /exceeds maxBytes \(4096\)/);
   await c.rejects('execute', { maxBytes: 255, code: `return 0;` }, /maxBytes 256–16384/);
   await c.rejects('execute', { maxBytes: 16385, code: `return 0;` }, /maxBytes 256–16384/);
-  assert.equal(await c.read('execute', { maxBytes: 256, code: `return 'ё'.repeat(127);` }), 'ё'.repeat(127));
-  await c.rejects('execute', { maxBytes: 256, code: `return 'ё'.repeat(128);` }, /exceeds maxBytes \(256\)/);
+  assert.equal(await c.read('execute', { maxBytes: 256, code: `return '\\u00e9'.repeat(127);` }), '\u00e9'.repeat(127));
+  await c.rejects('execute', { maxBytes: 256, code: `return '\\u00e9'.repeat(128);` }, /exceeds maxBytes \(256\)/);
   await c.rejects('execute', { code: `return new Promise(() => {});` }, /pending/);
   await c.rejects('execute', { code: `while (true) {}` }, /execution limit|deadline/);
   const page = await c.read('search', { query: 'books/lookup' });
-  await c.rejects('execute', { tools: revisions(page), code: `for(let i = 0; i < 17; i++) call('books/lookup', {query: 'x'}); return 'done';` }, /16-call budget/);
+  await c.rejects('execute', { tools: revisions(page), code: `for(let i = 0; i < 33; i++) call('books/lookup', {query: 'x'}); return 'done';` }, /32-call budget; 'books\/lookup' was not called\. Tools already called: books\/lookup x32/);
   assert.equal(await c.read('execute', { code: `return 42;` }), 42);
 });
 

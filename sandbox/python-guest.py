@@ -50,7 +50,9 @@ def call_json(name, args=None):
 
 
 try:
-    body = receive()["code"]
+    request = receive()
+    MAX_FRAME = max(MAX_FRAME, request["replyBytes"] + 16)
+    body = request["code"]
     scope = {}
     exec(compile("def run(call, call_json):\n" + indent(body, "    ", lambda _: True), "<script>", "exec"), scope)
     result = encode(scope["run"](call, call_json))

@@ -2,16 +2,17 @@ import { readSync, writeSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { getQuickJS } from 'quickjs-emscripten';
 
-const MAX_LINE_BYTES = 512 * 1024;
+const MIN_LINE_BYTES = 512 * 1024;
+const MIN_HEAP_BYTES = 16 * 1024 * 1024;
 const MAX_ARGS_BYTES = 16 * 1024;
 const MAX_RESULT_BYTES = 16 * 1024;
 const MAX_ERROR_BYTES = 1024;
 const MAX_NAME_BYTES = 1024;
-const WALL_LIMIT_MS = 12_000;
 const CPU_LIMIT_MICROSECONDS = 2_000_000;
 const input = Buffer.allocUnsafe(8192);
-const line = Buffer.allocUnsafe(MAX_LINE_BYTES);
 const utf8 = new TextDecoder('utf-8', { fatal: true });
+let line = Buffer.allocUnsafe(64 * 1024);
+let lineLimit = MIN_LINE_BYTES;
 let buffered = 0;
 let offset = 0;
 
@@ -26,7 +27,12 @@ function readLine() {
     const newline = input.indexOf(10, offset);
     const end = newline < 0 || newline >= buffered ? buffered : newline;
     const count = end - offset;
-    if (length + count > MAX_LINE_BYTES) throw new Error('Protocol line exceeds 512 KiB');
+    if (length + count > lineLimit) throw new Error('Protocol line exceeds the limit');
+    if (length + count > line.length) {
+      const grown = Buffer.allocUnsafe(Math.min(lineLimit, Math.max(line.length * 2, length + count)));
+      line.copy(grown, 0, 0, length);
+      line = grown;
+    }
     input.copy(line, length, offset, end);
     length += count;
     offset = end + (newline === end ? 1 : 0);
@@ -75,6 +81,9 @@ function guestError(vm, error) {
 async function run() {
   const request = receive();
   if (typeof request.code !== 'string') throw new Error('Expected a code string');
+  const { wallMs, replyBytes } = request;
+  if (!Number.isInteger(wallMs) || !Number.isInteger(replyBytes)) throw new Error('Expected execution limits');
+  lineLimit = Math.max(MIN_LINE_BYTES, replyBytes + 16);
 
   const QuickJS = await getQuickJS();
   const runtime = QuickJS.newRuntime();
@@ -87,13 +96,16 @@ async function run() {
   const start = performance.now();
   const cpuStart = process.cpuUsage();
   let expired = false;
+  // Time spent waiting for the gateway is the gateway's deadline to enforce; a person may be deciding.
+  let waited = 0;
   const overLimit = () => {
     const cpu = process.cpuUsage(cpuStart);
-    return performance.now() - start >= WALL_LIMIT_MS || cpu.user + cpu.system >= CPU_LIMIT_MICROSECONDS;
+    return performance.now() - start - waited >= wallMs || cpu.user + cpu.system >= CPU_LIMIT_MICROSECONDS;
   };
 
   try {
-    runtime.setMemoryLimit(16 * 1024 * 1024);
+    // One reply of the largest allowed size must fit as text and as parsed objects.
+    runtime.setMemoryLimit(Math.max(MIN_HEAP_BYTES, replyBytes * 16));
     runtime.setMaxStackSize(512 * 1024);
     runtime.setInterruptHandler(() => {
       if (expired || overLimit()) expired = true;
@@ -122,7 +134,9 @@ async function run() {
       const args = JSON.parse(argsText);
       if (args === null || typeof args !== 'object' || Array.isArray(args)) throw new TypeError('Tool arguments must be a JSON object');
       send({ type: 'call', name, args, json: modeHandle !== undefined && vm.getString(modeHandle) === 'json' });
+      const sent = performance.now();
       const response = receive();
+      waited += performance.now() - sent;
       if (expired || overLimit()) {
         expired = true;
         throw new Error('Script execution limit exceeded');

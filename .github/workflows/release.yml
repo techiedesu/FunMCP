@@ -1,0 +1,119 @@
+name: Release
+# Pull requests build, test and smoke-test exactly what a tag would publish; only a tag creates the release.
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  gateway:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, rid: win-x64 }
+          - { os: ubuntu-latest, rid: linux-x64 }
+          - { os: ubuntu-24.04-arm, rid: linux-arm64 }
+          - { os: macos-latest, rid: osx-arm64 }
+          - { os: macos-15-intel, rid: osx-x64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check that the tag, the versions and the documented address agree
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          test "v$version" = "$GITHUB_REF_NAME"
+          grep -q "\"version\": \"$version\"" .claude-plugin/plugin.json
+          grep -q "Version = \"$version\"" src/FunMCP/Program.fs
+          grep -q "releases/download/v$version/funmcp.tgz" README.md
+          test -f "docs/releases/v$version.md"
+      - run: npm ci
+      - run: dotnet tool restore
+      - run: npm run format:check
+      - run: npm run build
+      - run: npm run setup:python
+      - run: node scripts/build-release.mjs --rid ${{ matrix.rid }} --no-pack
+      - name: Test the packaged binary
+        shell: bash
+        run: |
+          binary="$(ls artifacts/gateway/*/funmcp-gateway* | head -1)"
+          FUNMCP_TEST_GATEWAY="$(node -p 'require("path").resolve(process.argv[1])' "$binary")" npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gateway-${{ matrix.rid }}
+          path: artifacts/gateway
+  package:
+    needs: gateway
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: gateway-*
+          merge-multiple: true
+          path: artifacts/gateway
+      - run: node scripts/build-release.mjs --no-build --require-all
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: artifacts/release
+  smoke:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove .NET, so that the run proves none is needed
+        if: runner.os != 'Windows'
+        run: sudo rm -rf /usr/share/dotnet /usr/lib/dotnet /usr/local/share/dotnet /usr/bin/dotnet /usr/local/bin/dotnet "$DOTNET_ROOT"
+      # The oldest Node.js the launcher supports; no .NET is set up for this job.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: artifacts/release
+      - run: node scripts/acceptance/npx.mjs
+  release:
+    needs: smoke
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: release
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd release && sha256sum --check SHA256SUMS)
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" release/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" release/* --verify-tag --title "FunMCP ${GITHUB_REF_NAME#v}" --notes-file "docs/releases/$GITHUB_REF_NAME.md"
+          fi
