@@ -1,3 +1,4 @@
+<!-- markdownlint-disable-file MD001 MD041 -->
 <div align="center">
 
 <img src="assets/logo.svg" alt="" width="96">
@@ -28,7 +29,7 @@ FunMCP sits in front of your MCP servers, and your coding agent gets back only w
 
 ## Install
 
-**oh-my-pi**
+### oh-my-pi
 
 ```sh
 omp plugin install funmcp
@@ -36,7 +37,9 @@ omp plugin install funmcp
 
 Then run `/funmcp setup` in a session and restart oh-my-pi.
 
-**Claude Code or Cursor** (needs Node.js 22 or later)
+### Claude Code or Cursor
+
+Needs Node.js 22 or later.
 
 ```sh
 npx -y funmcp@latest setup

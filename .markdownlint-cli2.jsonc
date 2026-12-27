@@ -1,0 +1,11 @@
+{
+  "globs": ["**/*.md"],
+  "gitignore": true,
+  "ignores": ["node_modules/**"],
+  "config": {
+    // Lines break by meaning, not by width.
+    "MD013": false,
+    // The README header, its themed images and the folded section need HTML.
+    "MD033": { "allowed_elements": ["b", "br", "details", "div", "img", "picture", "source", "sub", "summary"] }
+  }
+}

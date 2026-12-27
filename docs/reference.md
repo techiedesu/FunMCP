@@ -34,7 +34,7 @@ For unattended installs that you script yourself, `--yes` takes the default answ
 
 ## Checksums
 
-npm checks what it downloads. The same `funmcp.tgz` is on the GitHub release, which lists the SHA-256 of its files in `SHA256SUMS`; published files are never replaced. You can also install from that address instead of npm. To check them, download `funmcp.tgz` and `SHA256SUMS` from the release page into one directory, then run `sha256sum --check --ignore-missing SHA256SUMS` (Linux), `shasum -a 256 --check --ignore-missing SHA256SUMS` (macOS), or in PowerShell compare `(Get-FileHash funmcp.tgz).Hash` with the line for `funmcp.tgz`.
+npm checks what it downloads. The GitHub release has the same files as `funmcp.tgz` and lists the SHA-256 of its files in `SHA256SUMS`; published files are never replaced. You can also install from that address instead of npm. To check them, download `funmcp.tgz` and `SHA256SUMS` from the release page into one directory, then run `sha256sum --check --ignore-missing SHA256SUMS` (Linux), `shasum -a 256 --check --ignore-missing SHA256SUMS` (macOS), or in PowerShell compare `(Get-FileHash funmcp.tgz).Hash` with the line for `funmcp.tgz`.
 
 ## What setup does
 

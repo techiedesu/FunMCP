@@ -34,6 +34,15 @@ function run(command, args, cwd = root) {
   return result.stdout;
 }
 
+// npm shows the README without the repository around it, so files are addressed at the released tag.
+function absoluteLinks(markdown, tag) {
+  const repository = 'techiedesu/FunMCP';
+  const relative = '(?![a-z][a-z0-9+.-]*:|[#/])';
+  return markdown
+    .replace(new RegExp(`\\b(src|srcset)="${relative}`, 'gi'), `$1="https://raw.githubusercontent.com/${repository}/${tag}/`)
+    .replace(new RegExp(`\\]\\(${relative}`, 'gi'), `](https://github.com/${repository}/blob/${tag}/`);
+}
+
 async function build(rid) {
   const platform = platforms[rid];
   if (!platform) throw new Error(`Unknown platform ${rid}; use ${Object.keys(platforms).join(', ')}.`);
@@ -63,7 +72,8 @@ async function pack() {
   await rm(out, { recursive: true, force: true });
   await mkdir(stage, { recursive: true });
   await mkdir(out, { recursive: true });
-  for (const path of [...manifest.files, 'README.md', 'LICENSE']) await cp(join(root, path), join(stage, path), { recursive: true });
+  for (const path of [...manifest.files, 'LICENSE']) await cp(join(root, path), join(stage, path), { recursive: true });
+  await writeFile(join(stage, 'README.md'), absoluteLinks(await readFile(join(root, 'README.md'), 'utf8'), `v${manifest.version}`));
   for (const platform of present) {
     await cp(join(gateways, platform), join(stage, 'gateway', platform), { recursive: true });
     // Passing a binary between build machines drops the executable bit.

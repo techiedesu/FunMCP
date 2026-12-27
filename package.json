@@ -1,6 +1,6 @@
 {
   "name": "funmcp",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": true,
   "description": "One MCP server in front of all your MCP servers: two tools for the agent, and only the result it asked for",
   "license": "MIT",
@@ -40,6 +40,7 @@
     "setup:python": "python sandbox/setup-python.py",
     "format": "dotnet funtomatoes src",
     "format:check": "dotnet funtomatoes --check src",
+    "lint:md": "npx -y markdownlint-cli2@0.25.0",
     "test": "node --test tests/*.test.mjs"
   },
   "omp": {

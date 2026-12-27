@@ -49,7 +49,7 @@ Change both peers of the worker exchange together and exercise a real MCP call. 
 
 ## Release
 
-Set the version in `package.json`, `package-lock.json`, `.claude-plugin/plugin.json`, and `src/FunMCP/Program.fs`, write `docs/releases/v<version>.md`, then push the tag `v<version>`. `.github/workflows/release.yml` tests each platform natively, packs one tarball, smoke-tests it on all of them without .NET, and only then creates the GitHub release. With the repository variable `NPM_PUBLISH` set to `true` it then publishes the same tarball to npm as a trusted publisher, without a stored token. To publish by hand, download `funmcp.tgz` from the GitHub release and run `npm publish ./funmcp.tgz --access public`; the checkout itself is private because it has no gateways. A run started by hand rehearses everything without releasing.
+Set the version in `package.json`, `package-lock.json`, `.claude-plugin/plugin.json`, and `src/FunMCP/Program.fs`, write `docs/releases/v<version>.md`, then push the tag `v<version>`. `.github/workflows/release.yml` tests each platform natively, packs one tarball, smoke-tests it on all of them without .NET, and only then creates the GitHub release. With the repository variable `NPM_PUBLISH` set to `true` it then unpacks that tarball and publishes its files to npm as a trusted publisher, without a stored token. To publish by hand, download `funmcp.tgz` from the GitHub release, unpack it and run `npm publish ./package --access public`: published as a tarball, the package gets no README on its npm page. The checkout itself is private because it has no gateways. A run started by hand rehearses everything without releasing.
 
 ## Next version: design note
 
