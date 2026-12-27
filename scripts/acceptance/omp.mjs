@@ -134,7 +134,7 @@ const person = frame => {
   }
   if (frame.method === 'form') {
     console.log(`   confirmation form: ${frame.html.replaceAll(/<[^>]+>/g, ' ').replaceAll(/\s+/g, ' ').trim()}`);
-    return { data: {} };
+    return { data: { answer: 'Send' } };
   }
 };
 const notified = text => frame => frame.type === 'extension_ui_request' && frame.method === 'notify' && frame.message.includes(text);

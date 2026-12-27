@@ -25,11 +25,12 @@ node scripts/build-release.mjs --rid linux-x64
 node scripts/acceptance/npx.mjs
 node scripts/acceptance/omp.mjs
 node scripts/acceptance/pi.mjs
+node scripts/acceptance/opencode.mjs
 ```
 
 `build-release.mjs` publishes a self-contained, partly trimmed gateway into `artifacts/gateway/<platform>` for each `--rid` (this machine without one), then packs the launcher with every gateway present into `artifacts/release`: `funmcp.tgz`, `THIRD-PARTY-NOTICES.txt` and `SHA256SUMS`. The notices come from the restored assets and `package-lock.json`; a dependency whose licence the build cannot reproduce fails it.
 
-The acceptance scripts serve that tarball the way GitHub does and install it into a temporary home: `npx.mjs` needs Node only; `omp.mjs` needs `omp` and `pi.mjs` a global `@earendil-works/pi-coding-agent` (or its directory as argument), and both drive a real session with a scripted model.
+The acceptance scripts serve that tarball the way GitHub does and install it into a temporary home: `npx.mjs` needs Node only; `omp.mjs` needs `omp`; `pi.mjs` and `opencode.mjs` need a global `@earendil-works/pi-coding-agent` and `@opencode/cli`, or their directory as argument. These three drive a real session with a scripted model.
 
 ## Where things are
 

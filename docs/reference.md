@@ -104,13 +104,21 @@ Upstream connections are reused for at most 30 minutes. `search` waits five seco
 
 ## Confirmations
 
-The dialog lists every argument by its full path, one per line, with control, bidirectional and backtick characters escaped. Nothing is cut: a call whose list exceeds 4000 characters is refused. String values under secret-like names are shown as `(hidden)`, identifiers such as `token_id` or `token_scope` are not. A name counts as secret if it contains `token`, `secret`, `passw`, `passphrase`, `authorization`, `cookie`, `credential`, `api_key` or `private_key`, or has `pass`, `pwd`, `pat`, `session` or `auth` as a whole word (so not `path` or `author`). Tools whose names use characters outside `A-Z a-z 0-9 _ . -` are not offered.
+Agreeing takes choosing `Send`: a client that accepts the form without an answer has not asked anybody, and the call is refused. The dialog lists every argument by its full path, one per line, with control, bidirectional and backtick characters escaped. Nothing is cut: a call whose list exceeds 4000 characters is refused. String values under secret-like names are shown as `(hidden)`, identifiers such as `token_id` or `token_scope` are not. A name counts as secret if it contains `token`, `secret`, `passw`, `passphrase`, `authorization`, `cookie`, `credential`, `api_key` or `private_key`, or has `pass`, `pwd`, `pat`, `session` or `auth` as a whole word (so not `path` or `author`). Tools whose names use characters outside `A-Z a-z 0-9 _ . -` are not offered.
 
 ## Failures
 
 FunMCP never repeats a call. A refused call says it `was not called`. When a call was sent and its result did not reach the script, the error names the tool and says the action may have happened. An error from a writing tool may still have taken effect. A failed run lists what it called, with counts, and says not to rerun writes. MCP allows no reply to a cancelled request: treat a cancelled or client-timed-out `execute` as unknown.
 
 ## Clients
+
+Any MCP client can start FunMCP. `setup` configures Pi, oh-my-pi, Claude Code and Cursor. For another one, write `~/.funmcp/policy.json` ([settings](#settings)), run `accept`, and add the server that `install` prints. In OpenCode 2:
+
+```sh
+opencode mcp add funmcp --global -- node "<path printed by install>"
+```
+
+Then set `"codemode": false` on that entry, so that OpenCode offers `search` and `execute` directly instead of from inside its own Code Mode. OpenCode 1 has no confirmations: there every `ask` tool is refused.
 
 Confirmations use MCP elicitation. oh-my-pi shows its own form (FunMCP speaks MCP 2026-07-28 to it); Pi has no elicitation, so there the extension starts the gateway itself and asks with Pi's dialogs; Claude Code supports elicitation from 2.1.76. A client that does not declare it gets a refusal for every `ask` tool, and so does Pi in print and JSON mode, where nobody can be asked.
 

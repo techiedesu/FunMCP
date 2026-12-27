@@ -90,6 +90,36 @@ module private Compact =
 /// Confirmation by a person through the client's own dialog (MCP elicitation). A client without one gets a
 /// refusal: nothing the model sends can answer for the person.
 module private Confirmation =
+    [<Literal>]
+    let private Field = "answer"
+
+    [<Literal>]
+    let private Send = "Send"
+
+    /// Some clients accept a form without fields by themselves, so agreeing takes a value only a person can pick.
+    let private form () =
+        ElicitRequestParams.RequestSchema(
+            Properties =
+                dict [
+                    Field,
+                    ElicitRequestParams.UntitledSingleSelectEnumSchema(
+                        Title = "Your answer",
+                        Description = "Nothing is sent unless you choose Send.",
+                        Enum = [| "Do not send"; Send |]
+                    )
+                    :> ElicitRequestParams.PrimitiveSchemaDefinition
+                ],
+            Required = [| Field |]
+        )
+
+    let private chosen (reply: ElicitResult) =
+        match reply.Content with
+        | null -> ValueNone
+        | content ->
+            match content.TryGetValue(Field) with
+            | true, value when value.ValueKind = JsonValueKind.String -> ValueSome(value.GetString())
+            | _ -> ValueNone
+
     let through (server: McpServer) : Confirm =
         fun message ct ->
             task {
@@ -103,14 +133,19 @@ module private Confirmation =
                     return Unavailable
                 else
                     try
-                        let request =
-                            ElicitRequestParams(
-                                Message = message,
-                                RequestedSchema = ElicitRequestParams.RequestSchema()
-                            )
+                        let request = ElicitRequestParams(Message = message, RequestedSchema = form ())
 
                         let! reply = server.ElicitAsync(request, ct)
-                        return if reply.IsAccepted then Approved else Declined
+
+                        return
+                            if not reply.IsAccepted then
+                                Declined
+                            else
+                                match chosen reply with
+                                | ValueSome Send -> Approved
+                                | ValueSome _ -> Declined
+                                // Accepted without an answer: the client never asked.
+                                | ValueNone -> Unavailable
                     with
                     | :? McpException
                     | :? InvalidOperationException -> return Unavailable

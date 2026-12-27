@@ -125,7 +125,7 @@ try {
   const questions = [];
   const client = await connect(applied.mcpServers.funmcp, params => {
     questions.push(params.message);
-    return { action: 'accept', content: {} };
+    return { action: 'accept', content: { answer: 'Send' } };
   });
   assert.match(client.hello.instructions, /reached only through FunMCP/);
   const found = JSON.parse(await client.call('search', { query: 'books/', limit: 10 }));

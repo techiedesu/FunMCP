@@ -21,7 +21,7 @@ async function asking(t, config, answer) {
       assert.equal(request.method, 'elicitation/create');
       questions.push({ ...request.params, reply });
       const action = answer?.(request.params, questions.length);
-      if (action) reply({ action, ...(action === 'accept' && { content: {} }) });
+      if (action) reply({ action, ...(action === 'accept' && { content: { answer: 'Send' } }) });
     },
   });
   return { ...c, questions };
@@ -122,6 +122,25 @@ test('a client that cannot ask gets a refusal, never the call', async t => {
   assert.deepEqual(await calls(), []);
 });
 
+test('a client that accepts by itself, without an answer from a person, sends nothing', async t => {
+  const { config, stdio, configure, calls } = await layout(t);
+  await configure(guarded(stdio));
+  const c = await asking(t, config);
+  const tools = await declare(c, 'books/edit');
+  // OpenCode 2 accepted forms without fields unasked; others may fill in nothing, or the first choice.
+  for (const [content, reason] of [[undefined, /no way to ask/], [{}, /no way to ask/], [{ answer: true }, /no way to ask/], [{ answer: 'Do not send' }, /did not confirm/]]) {
+    const asked = c.questions.length;
+    const result = c.fails('execute', { tools, code: invoke('edit', 'x') });
+    await eventually(() => c.questions.length > asked, 'no question arrived');
+    const { requestedSchema, reply } = c.questions.at(-1);
+    assert.deepEqual(requestedSchema.required, ['answer']);
+    assert.equal(requestedSchema.properties.answer.default, undefined);
+    reply({ action: 'accept', ...(content && { content }) });
+    assert.match(await result, reason);
+  }
+  assert.deepEqual(await calls(), []);
+});
+
 test('a 2026-07-28 client confirms through input_required', async t => {
   const { config, stdio, configure, calls } = await layout(t);
   await configure(guarded(stdio));
@@ -142,7 +161,7 @@ test('a 2026-07-28 client confirms through input_required', async t => {
   assert.deepEqual(await calls(), []);
   const [[key, ask]] = Object.entries(first.inputRequests);
   assert.equal(ask.method, 'elicitation/create');
-  const second = await modern.request('tools/call', { ...params, requestState: first.requestState, inputResponses: { [key]: { action: 'accept', content: {} } } });
+  const second = await modern.request('tools/call', { ...params, requestState: first.requestState, inputResponses: { [key]: { action: 'accept', content: { answer: 'Send' } } } });
   assert.equal(JSON.parse(second.content[0].text).text, 'edit:modern');
 });
 
@@ -156,7 +175,7 @@ test('parallel scripts wait for their confirmations without holding workers or s
   await eventually(() => c.questions.length === 12, `only ${c.questions.length} questions arrived`);
   assert.equal((await c.read('execute', { tools, code: invoke('lookup', 'free') })).text, 'lookup:free');
   await delay(3500);
-  c.questions.forEach((question, index) => question.reply(index % 2 ? { action: 'decline' } : { action: 'accept', content: {} }));
+  c.questions.forEach((question, index) => question.reply(index % 2 ? { action: 'decline' } : { action: 'accept', content: { answer: 'Send' } }));
   const results = await Promise.all(pending);
   assert.equal(results.filter(result => !result.isError).length, 6);
   assert.equal((await calls()).filter(entry => entry.name === 'edit').length, 6);
