@@ -1,6 +1,20 @@
+<div align="center">
+
+<img src="assets/logo.svg" alt="" width="96">
+
 # FunMCP
 
-**Many MCP servers, two tools.** For people whose coding agent has more tools than it can sensibly use: FunMCP sits in front of your MCP servers, and the agent gets back only what it asked for.
+**Many MCP servers, two tools.**<br>
+FunMCP sits in front of your MCP servers, and your coding agent gets back only what it asked for.
+
+[![Latest release](https://img.shields.io/github/v/release/techiedesu/FunMCP)](https://github.com/techiedesu/FunMCP/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/techiedesu/FunMCP/total)](https://github.com/techiedesu/FunMCP/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/techiedesu/FunMCP/build.yml?branch=fuhrer)](https://github.com/techiedesu/FunMCP/actions/workflows/build.yml)
+[![MIT license](https://img.shields.io/github/license/techiedesu/FunMCP)](LICENSE)
+
+### [Install for oh-my-pi, Claude Code or Cursor](#install)
+
+[How it works](#how-it-works) · [Stay in control](#you-stay-in-control) · [Uninstall](#undo-and-uninstall) · [Reference](docs/reference.md) · [Safety](docs/safety.md) · [Development](docs/development.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/tools-dark.svg">
@@ -8,6 +22,8 @@
 </picture>
 
 <sub>One square is one tool, counted on a real setup with six MCP servers.</sub>
+
+</div>
 
 ## Install
 
@@ -74,4 +90,4 @@ npx -y https://github.com/techiedesu/FunMCP/releases/download/v0.4.0/funmcp.tgz 
 
 ---
 
-[Reference](docs/reference.md) · [Safety](docs/safety.md) · [Development](docs/development.md) · [Report a problem](https://github.com/techiedesu/FunMCP/issues) · MIT
+[Report a problem](https://github.com/techiedesu/FunMCP/issues) · [MIT license](LICENSE)

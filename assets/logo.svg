@@ -1,15 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 112" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" role="img" aria-labelledby="title desc">
   <title id="title">FunMCP gateway mark</title>
   <desc id="desc">Two inputs meet a closed execution boundary; three approved tool paths leave the gateway.</desc>
-  <style>svg { color-scheme: light dark; color: CanvasText; }</style>
-  <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M22 40h29m-29 32h29M109 56h18m-18 0h8l10-25h10m-28 25h8l10 25h10"/>
-    <rect x="51" y="23" width="58" height="66" rx="8"/>
-    <path d="M69 40h22m-22 8h13M68 67l7-6m-7 6 7 6m17-12 7 6-7 6"/>
-    <circle cx="17" cy="40" r="5"/>
-    <circle cx="17" cy="72" r="5"/>
-    <circle cx="142" cy="31" r="5"/>
-    <circle cx="132" cy="56" r="5"/>
-    <circle cx="142" cy="81" r="5"/>
+  <rect x="3" y="3" width="154" height="114" rx="16" fill="#fff" stroke="#5f6368" stroke-width="6"/>
+  <g fill="none" stroke="#1b1b1b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 44h22M32 76h22M102 60h25M102 60l15-24h10M102 60l15 24h10"/>
+    <rect x="54" y="32" width="48" height="56" rx="8"/>
+    <path d="M73 51l-8 9 8 9M83 51l8 9-8 9"/>
+  </g>
+  <g fill="#1b1b1b">
+    <circle cx="28" cy="44" r="7"/>
+    <circle cx="28" cy="76" r="7"/>
+    <circle cx="131" cy="36" r="7"/>
+    <circle cx="131" cy="60" r="7"/>
+    <circle cx="131" cy="84" r="7"/>
   </g>
 </svg>
