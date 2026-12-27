@@ -14,7 +14,7 @@ FunMCP sits in front of your MCP servers, and your coding agent gets back only w
 [![Build](https://img.shields.io/github/actions/workflow/status/techiedesu/FunMCP/build.yml?branch=fuhrer)](https://github.com/techiedesu/FunMCP/actions/workflows/build.yml)
 [![MIT license](https://img.shields.io/github/license/techiedesu/FunMCP)](LICENSE)
 
-### [Install for oh-my-pi, Claude Code or Cursor](#install)
+### [Install for Pi, oh-my-pi, Claude Code or Cursor](#install)
 
 [How it works](#how-it-works) · [Stay in control](#you-stay-in-control) · [Uninstall](#undo-and-uninstall) · [npm](https://www.npmjs.com/package/funmcp) · [Reference](docs/reference.md) · [Safety](docs/safety.md) · [Development](docs/development.md)
 
@@ -28,6 +28,14 @@ FunMCP sits in front of your MCP servers, and your coding agent gets back only w
 </div>
 
 ## Install
+
+### Pi
+
+```sh
+pi install npm:funmcp
+```
+
+Then run `/funmcp setup` in a session, and `/reload`.
 
 ### oh-my-pi
 
@@ -52,7 +60,7 @@ Then restart the client. Releases run on Windows and Linux (x64) and on Macs wit
 
 Paste this:
 
-> Set up FunMCP. In oh-my-pi run `omp plugin install funmcp`; in Claude Code or Cursor run `npx -y funmcp@latest --version` to fetch it. Then ask me to run setup myself and choose: `/funmcp setup` in oh-my-pi, otherwise that `npx` command with `setup` in my own terminal. Do not run it for me.
+> Set up FunMCP. In Pi run `pi install npm:funmcp`; in oh-my-pi run `omp plugin install funmcp`; in Claude Code or Cursor run `npx -y funmcp@latest --version` to fetch it. Then ask me to run setup myself and choose: `/funmcp setup` in Pi or oh-my-pi, otherwise that `npx` command with `setup` in my own terminal. Do not run it for me.
 
 </details>
 
@@ -86,7 +94,7 @@ You choose which servers and tools the agent may use. FunMCP cannot stop other p
 
 ## Undo and uninstall
 
-oh-my-pi: `/funmcp undo`, then `omp plugin uninstall funmcp`. Elsewhere:
+Run `/funmcp undo` in Pi or oh-my-pi, then `pi remove npm:funmcp` or `omp plugin uninstall funmcp`. Elsewhere:
 
 ```sh
 npx -y funmcp@latest undo

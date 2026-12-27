@@ -1,11 +1,11 @@
 ---
 name: funmcp
-description: Load before using any tool of a server behind FunMCP (mcp__funmcp_search, mcp__funmcp_execute). Covers finding tools, calling them from one script, confirmations, unknown outcomes, and what agents must never change.
+description: Load before using any tool of a server behind FunMCP (mcp__funmcp_search and mcp__funmcp_execute, in Pi funmcp_search and funmcp_execute). Covers finding tools, calling them from one script, confirmations, unknown outcomes, and what agents must never change.
 ---
 
 # Work through FunMCP
 
-`search` finds tools on the servers behind FunMCP and returns their revisions; `execute` runs a short script that calls them. The `funmcp` server instructions name those servers.
+`search` finds tools on the servers behind FunMCP and returns their revisions; `execute` runs a short script that calls them. The `funmcp` server instructions name those servers; in Pi the description of `funmcp_search` does.
 
 1. `search` with a few words. The compact result shows top-level argument names; ask for `format: "schema"` on one exact id before using nested arguments.
 2. `execute` with `tools` mapping each id to its revision, and `code`, a JavaScript function body. Put dependent calls in one script and return only the fields you need.
@@ -19,7 +19,7 @@ return {title: book.title, chapters: chapters.length};
 
 `call` returns a tool's structured content when it has any, otherwise its text blocks; `callJson` parses a single JSON text block. Upstream servers do not run in your project directory: pass project URLs, paths and repositories explicitly.
 
-`bash` works too: `mcp__funmcp_search --help` and `mcp__funmcp_execute --help` show the flags; `-` reads the code from stdin.
+In oh-my-pi `bash` works too: `mcp__funmcp_search --help` and `mcp__funmcp_execute --help` show the flags; `-` reads the code from stdin.
 
 ## Writes, confirmations and errors
 

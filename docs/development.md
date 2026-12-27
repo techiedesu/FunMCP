@@ -24,11 +24,12 @@ Use the SDK in `global.json` and the local funtomatoes manifest. Do not add a li
 node scripts/build-release.mjs --rid linux-x64
 node scripts/acceptance/npx.mjs
 node scripts/acceptance/omp.mjs
+node scripts/acceptance/pi.mjs
 ```
 
 `build-release.mjs` publishes a self-contained, partly trimmed gateway into `artifacts/gateway/<platform>` for each `--rid` (this machine without one), then packs the launcher with every gateway present into `artifacts/release`: `funmcp.tgz`, `THIRD-PARTY-NOTICES.txt` and `SHA256SUMS`. The notices come from the restored assets and `package-lock.json`; a dependency whose licence the build cannot reproduce fails it.
 
-The acceptance scripts serve that tarball the way GitHub does and install it into a temporary home: `npx.mjs` needs Node only, `omp.mjs` needs `omp` and drives a real session with a scripted model.
+The acceptance scripts serve that tarball the way GitHub does and install it into a temporary home: `npx.mjs` needs Node only; `omp.mjs` needs `omp` and `pi.mjs` a global `@earendil-works/pi-coding-agent` (or its directory as argument), and both drive a real session with a scripted model.
 
 ## Where things are
 
@@ -42,8 +43,11 @@ The acceptance scripts serve that tarball the way GitHub does and install it int
 | Masking, activity log, `inspect` | `Mask.fs`, `Activity.fs`, `Inspect.fs` |
 | Guest JavaScript | `sandbox/run.mjs` |
 | Setup, accept, undo (shared by both front ends) | `lib/setup.mjs`, `lib/clients.mjs` |
-| Terminal and oh-my-pi front ends | `lib/cli.mjs`, `omp/funmcp.ts` |
-| Skill shipped with the plugin | `skills/funmcp/SKILL.md` |
+| Terminal front end | `lib/cli.mjs` |
+| `/funmcp` and its dialogs (Pi and oh-my-pi) | `lib/command.mjs`, `lib/dialogs.mjs` |
+| oh-my-pi and Pi extensions | `omp/funmcp.ts`, `pi/funmcp.ts` |
+| MCP client for Pi, with confirmations | `lib/gateway.mjs` |
+| Skill shipped with both | `skills/funmcp/SKILL.md` |
 
 Change both peers of the worker exchange together and exercise a real MCP call. Tracked files contain no Cyrillic text; a test enforces it.
 

@@ -1,6 +1,6 @@
 {
   "name": "funmcp",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "private": true,
   "description": "One MCP server in front of all your MCP servers: two tools for the agent, and only the result it asked for",
   "license": "MIT",
@@ -16,6 +16,8 @@
     "code-mode",
     "agents",
     "oh-my-pi",
+    "pi",
+    "pi-package",
     "claude-code",
     "cursor",
     "codex"
@@ -30,6 +32,7 @@
     "bin",
     "lib",
     "omp",
+    "pi",
     "sandbox/run.mjs",
     "skills",
     ".mcp.json"
@@ -47,6 +50,15 @@
     "extensions": [
       "omp/funmcp.ts"
     ]
+  },
+  "pi": {
+    "extensions": [
+      "pi/funmcp.ts"
+    ],
+    "skills": [
+      "skills"
+    ],
+    "image": "https://raw.githubusercontent.com/techiedesu/FunMCP/fuhrer/assets/social-preview.png"
   },
   "dependencies": {
     "quickjs-emscripten": "0.32.0"

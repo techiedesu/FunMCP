@@ -2,7 +2,7 @@
 
 ## Commands
 
-| In oh-my-pi | In a terminal | What it does |
+| In Pi and oh-my-pi | In a terminal | What it does |
 | --- | --- | --- |
 | `/funmcp setup` | `setup` | Find your MCP servers, choose which go behind FunMCP, move them. |
 | `/funmcp status [file]` | `status` | Which servers are reachable, how many tools ask first or are blocked, whether the settings changed. |
@@ -22,12 +22,13 @@ npx -y funmcp@latest status
 
 Options for the terminal: `--client omp|claude|cursor`, `--config <file>` (that client's configuration), `--policy <file>` (the settings `status` and `accept` act on; `FUNMCP_CONFIG` does the same), `--expose <name>` (include a server you switched off in the client), `--count <n>` (log), `--yes` (unattended).
 
-`setup`, `upgrade`, `accept` and `undo` change settings and need a person at a terminal or oh-my-pi's dialogs. There the whole list is shown, in pages, before the question.
+`setup`, `upgrade`, `accept` and `undo` change settings and need a person at a terminal or at the dialogs of Pi or oh-my-pi. Pi is set up only from a session, because it needs the extension. There the whole list is shown, in pages, before the question.
 
 For unattended installs that you script yourself, `--yes` takes the default answers: all supported servers, ask before irreversible actions, and do not accept anything that changed on a server already behind FunMCP. Only `accept --yes` accepts changes.
 
 ## Upgrading
 
+- **The Pi package:** run `pi update --extensions`, then `/funmcp accept` in a new session if it asks.
 - **The oh-my-pi plugin:** close other sessions, run `omp plugin install funmcp@latest`, then `/funmcp accept` if it asks.
 - **From 0.2.0** (a zip linked with `omp plugin link`): run `omp plugin uninstall funmcp`, then install as above. A settings file named in `FUNMCP_CONFIG` keeps working after `/funmcp accept`.
 - **A `funmcp` entry you or an earlier installer wrote:** run `npx -y funmcp@latest upgrade`. It installs beside the old version, copies the settings (the old file stays), offers to ask before irreversible tools, shows everything it will serve, and changes only that entry, keeping a backup. `undo` goes back.
@@ -38,13 +39,13 @@ npm checks what it downloads. The GitHub release has the same files as `funmcp.t
 
 ## What setup does
 
-It reads the servers of oh-my-pi (`~/.omp/agent/mcp.json` and `.mcp.json`), Claude Code (`~/.claude.json`, user scope) or Cursor (`~/.cursor/mcp.json`). A server goes behind FunMCP only if its tools could be listed through the new gateway. Listing does not prove that its sign-in works, so make one read afterwards.
+It reads the servers of Pi (`~/.pi/agent/mcp.json`), oh-my-pi (`~/.omp/agent/mcp.json` and `.mcp.json`), Claude Code (`~/.claude.json`, user scope) or Cursor (`~/.cursor/mcp.json`). A server goes behind FunMCP only if its tools could be listed through the new gateway. Listing does not prove that its sign-in works, so make one read afterwards.
 
 Running setup again adds servers and keeps what you wrote into `ask` and `deny`. For servers already behind FunMCP it lists new or changed tools and edited settings, and accepts them only if you say yes. A setup that fails puts everything back; if the process dies half way, run `undo`. If your existing `funmcp` registration names a settings file in `FUNMCP_CONFIG`, setup takes its servers over into `~/.funmcp/policy.json` and leaves the file as it is.
 
-These stay as they are: servers you switched off, SSE servers, servers that sign in through the client, plain HTTP to another machine, and names with characters outside `A-Z a-z 0-9 _ -`. Keep a server direct yourself when it holds state for one session (a browser, a debugger, an opened file) or depends on the project directory: FunMCP starts stdio servers in your home directory.
+These stay as they are: servers you switched off, SSE servers, servers that sign in through the client, servers some of whose tools Pi hides from the model, plain HTTP to another machine, and names with characters outside `A-Z a-z 0-9 _ -`. Keep a server direct yourself when it holds state for one session (a browser, a debugger, an opened file) or depends on the project directory: FunMCP starts stdio servers in your home directory.
 
-oh-my-pi keeps the direct entries and lists them in `disabledServers`. Claude Code and Cursor have no such switch, so their entries are removed and kept for `undo`. Values from the entries (tokens, variables, headers) are copied into the environment of the `funmcp` registration in the same file; the FunMCP policy only names the variables. Every change writes a timestamped copy with owner-only permissions.
+oh-my-pi keeps the direct entries and lists them in `disabledServers`. In Pi, Claude Code and Cursor the entries are removed and kept for `undo`. Values from the entries (tokens, variables, headers) are copied into the environment of the `funmcp` registration in the same file; the FunMCP policy only names the variables. Every change writes a timestamped copy with owner-only permissions.
 
 ## Settings
 
@@ -111,4 +112,6 @@ FunMCP never repeats a call. A refused call says it `was not called`. When a cal
 
 ## Clients
 
-Confirmations use MCP elicitation. oh-my-pi shows its own form (FunMCP speaks MCP 2026-07-28 to it); Claude Code supports elicitation from 2.1.76. A client that does not declare it gets a refusal for every `ask` tool.
+Confirmations use MCP elicitation. oh-my-pi shows its own form (FunMCP speaks MCP 2026-07-28 to it); Pi has no elicitation, so there the extension starts the gateway itself and asks with Pi's dialogs; Claude Code supports elicitation from 2.1.76. A client that does not declare it gets a refusal for every `ask` tool, and so does Pi in print and JSON mode, where nobody can be asked.
+
+In Pi the tools are called `funmcp_search` and `funmcp_execute`. The `funmcp` entry that setup writes to `mcp.json` only carries the values your servers need. It is switched off so that Pi does not start a second gateway from it, one that could not ask you: leave it off. Setup does not touch project servers in `.pi/mcp.json`.
