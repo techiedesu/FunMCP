@@ -1,7 +1,7 @@
 <!-- markdownlint-disable-file MD001 MD041 -->
 <div align="center">
 
-<img src="assets/logo.svg" alt="" width="96">
+<a href="https://github.com/techiedesu/FunMCP"><img src="assets/logo.svg" alt="FunMCP" width="96"></a>
 
 # FunMCP
 
@@ -10,6 +10,7 @@ FunMCP sits in front of your MCP servers, and your coding agent gets back only w
 
 [![Latest release](https://img.shields.io/github/v/release/techiedesu/FunMCP)](https://github.com/techiedesu/FunMCP/releases/latest)
 [![npm](https://img.shields.io/npm/v/funmcp)](https://www.npmjs.com/package/funmcp)
+[![Pi package](https://img.shields.io/badge/pi.dev-funmcp-6f42c1)](https://pi.dev/packages/funmcp)
 [![Downloads](https://img.shields.io/github/downloads/techiedesu/FunMCP/total)](https://github.com/techiedesu/FunMCP/releases)
 [![Build](https://img.shields.io/github/actions/workflow/status/techiedesu/FunMCP/build.yml?branch=fuhrer)](https://github.com/techiedesu/FunMCP/actions/workflows/build.yml)
 [![MIT license](https://img.shields.io/github/license/techiedesu/FunMCP)](LICENSE)
@@ -18,10 +19,10 @@ FunMCP sits in front of your MCP servers, and your coding agent gets back only w
 
 [How it works](#how-it-works) · [Stay in control](#you-stay-in-control) · [Uninstall](#undo-and-uninstall) · [npm](https://www.npmjs.com/package/funmcp) · [Reference](docs/reference.md) · [Safety](docs/safety.md) · [Development](docs/development.md)
 
-<picture>
+<a href="#how-it-works"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/tools-dark.svg">
   <img src="assets/tools-light.svg" width="100%" alt="Each square is one tool: 347 tools across six MCP servers without FunMCP, two with it, search and execute.">
-</picture>
+</picture></a>
 
 <sub>One square is one tool, counted on a real setup with six MCP servers.</sub>
 
