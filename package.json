@@ -1,6 +1,6 @@
 {
   "name": "funmcp",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "One MCP server in front of all your MCP servers: two tools for the agent, and only the result it asked for",
   "license": "MIT",
@@ -8,6 +8,8 @@
     "type": "git",
     "url": "git+https://github.com/techiedesu/FunMCP.git"
   },
+  "homepage": "https://github.com/techiedesu/FunMCP#readme",
+  "bugs": "https://github.com/techiedesu/FunMCP/issues",
   "keywords": [
     "mcp",
     "model-context-protocol",

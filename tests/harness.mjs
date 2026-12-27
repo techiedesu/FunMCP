@@ -10,6 +10,8 @@ export const root = join(import.meta.dirname, '..');
 export const gateway = process.env.FUNMCP_TEST_GATEWAY ?? join(root, 'src/FunMCP/bin/Release/net11.0/publish/FunMCP.dll');
 export const gatewayCommand = gateway.endsWith('.dll') ? ['dotnet', [gateway]] : [gateway, []];
 // The shared JavaScript reads the same build and never the real user settings.
+// A developer's session may name real settings; a test that accepts or undoes must never reach them.
+for (const name of Object.keys(process.env)) if (/^FUNMCP_/i.test(name)) delete process.env[name];
 process.env.FUNMCP_GATEWAY = gateway;
 process.env.FUNMCP_HOME = join(tmpdir(), `funmcp-home-unused-${process.pid}`);
 const { inspect } = await import('../lib/platform.mjs');

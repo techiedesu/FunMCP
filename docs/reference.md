@@ -12,10 +12,10 @@
 | | `upgrade` | Move an existing `funmcp` registration to this version. |
 | | `install` | Copy this version to a permanent place and print its server command. |
 
-In a terminal, put the release command before the word, for example:
+In a terminal, put `npx -y funmcp@latest` before the word, for example:
 
 ```sh
-npx -y https://github.com/techiedesu/FunMCP/releases/download/v0.4.0/funmcp.tgz status
+npx -y funmcp@latest status
 ```
 
 `setup` and `install` leave a copy in `funmcp/versions` under `%LOCALAPPDATA%` (Windows) or `~/.local/share`; `node "<that copy>/bin/funmcp.mjs" status` runs it without downloading again. The messages FunMCP prints name the command that fits your installation.
@@ -28,13 +28,13 @@ For unattended installs that you script yourself, `--yes` takes the default answ
 
 ## Upgrading
 
-- **The oh-my-pi plugin:** close other sessions, run `omp plugin install` with the new release address, then `/funmcp accept` if it asks.
+- **The oh-my-pi plugin:** close other sessions, run `omp plugin install funmcp@latest`, then `/funmcp accept` if it asks.
 - **From 0.2.0** (a zip linked with `omp plugin link`): run `omp plugin uninstall funmcp`, then install as above. A settings file named in `FUNMCP_CONFIG` keeps working after `/funmcp accept`.
-- **A `funmcp` entry you or an earlier installer wrote:** run the new release with `upgrade`. It installs beside the old version, copies the settings (the old file stays), offers to ask before irreversible tools, shows everything it will serve, and changes only that entry, keeping a backup. `undo` goes back.
+- **A `funmcp` entry you or an earlier installer wrote:** run `npx -y funmcp@latest upgrade`. It installs beside the old version, copies the settings (the old file stays), offers to ask before irreversible tools, shows everything it will serve, and changes only that entry, keeping a backup. `undo` goes back.
 
 ## Checksums
 
-Each release lists the SHA-256 of its files in `SHA256SUMS`, and published files are never replaced, so an install address always serves the same bytes. To check them, download `funmcp.tgz` and `SHA256SUMS` from the release page into one directory, then run `sha256sum --check --ignore-missing SHA256SUMS` (Linux), `shasum -a 256 --check --ignore-missing SHA256SUMS` (macOS), or in PowerShell compare `(Get-FileHash funmcp.tgz).Hash` with the line for `funmcp.tgz`.
+npm checks what it downloads. The same `funmcp.tgz` is on the GitHub release, which lists the SHA-256 of its files in `SHA256SUMS`; published files are never replaced. You can also install from that address instead of npm. To check them, download `funmcp.tgz` and `SHA256SUMS` from the release page into one directory, then run `sha256sum --check --ignore-missing SHA256SUMS` (Linux), `shasum -a 256 --check --ignore-missing SHA256SUMS` (macOS), or in PowerShell compare `(Get-FileHash funmcp.tgz).Hash` with the line for `funmcp.tgz`.
 
 ## What setup does
 

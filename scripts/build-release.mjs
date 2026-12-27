@@ -1,5 +1,6 @@
 // Builds a release: a self-contained gateway per platform, then one tarball holding the launcher and all of them,
 // with the licence notices and SHA256SUMS beside it. Nothing is published.
+// package.json stays private: a checkout has no gateways, so only the package staged here may go to npm.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
@@ -70,7 +71,7 @@ async function pack() {
   }
   const launcher = await launcherNotices();
   await writeFile(join(stage, NOTICES), launcher);
-  const { scripts, devDependencies, ...published } = manifest;
+  const { scripts, devDependencies, private: _, ...published } = manifest;
   await writeFile(join(stage, 'package.json'), `${JSON.stringify({ ...published, files: [...manifest.files, 'gateway', NOTICES] }, null, 2)}\n`);
 
   const [{ filename, size, unpackedSize }] = JSON.parse(run('npm', ['pack', '--json', '--pack-destination', out], stage));

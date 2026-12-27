@@ -441,7 +441,7 @@ module Program =
 
         builder.Services
             .AddMcpServer(fun options ->
-                options.ServerInfo <- Implementation(Name = "funmcp", Version = "0.4.0")
+                options.ServerInfo <- Implementation(Name = "funmcp", Version = "0.4.1")
                 options.ServerInstructions <- instructions ())
             .WithTools([| typeof<CodeMode> |])
             .WithStdioServerTransport()

@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
-      - name: Check that the tag, the versions and the documented address agree
+      - name: Check that the tag and the versions agree
         if: startsWith(github.ref, 'refs/tags/')
         shell: bash
         run: |
@@ -36,7 +36,6 @@ jobs:
           test "v$version" = "$GITHUB_REF_NAME"
           grep -q "\"version\": \"$version\"" .claude-plugin/plugin.json
           grep -q "Version = \"$version\"" src/FunMCP/Program.fs
-          grep -q "releases/download/v$version/funmcp.tgz" README.md
           test -f "docs/releases/v$version.md"
       - run: npm ci
       - run: dotnet tool restore
@@ -112,3 +111,24 @@ jobs:
           (cd release && sha256sum --check SHA256SUMS)
           # Fails when the release exists: published assets are never replaced under the same address.
           gh release create "$GITHUB_REF_NAME" release/* --verify-tag --title "FunMCP ${GITHUB_REF_NAME#v}" --notes-file "docs/releases/$GITHUB_REF_NAME.md"
+  npm:
+    needs: release
+    # Set the repository variable NPM_PUBLISH to true once npm trusts this workflow.
+    if: startsWith(github.ref, 'refs/tags/v') && vars.NPM_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # npm accepts the identity of this workflow; no token is stored.
+      id-token: write
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release
+          path: release
+      - run: |
+          (cd release && sha256sum --check SHA256SUMS)
+          npm publish ./release/funmcp.tgz --access public

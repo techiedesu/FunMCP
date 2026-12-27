@@ -8,13 +8,14 @@
 FunMCP sits in front of your MCP servers, and your coding agent gets back only what it asked for.
 
 [![Latest release](https://img.shields.io/github/v/release/techiedesu/FunMCP)](https://github.com/techiedesu/FunMCP/releases/latest)
+[![npm](https://img.shields.io/npm/v/funmcp)](https://www.npmjs.com/package/funmcp)
 [![Downloads](https://img.shields.io/github/downloads/techiedesu/FunMCP/total)](https://github.com/techiedesu/FunMCP/releases)
 [![Build](https://img.shields.io/github/actions/workflow/status/techiedesu/FunMCP/build.yml?branch=fuhrer)](https://github.com/techiedesu/FunMCP/actions/workflows/build.yml)
 [![MIT license](https://img.shields.io/github/license/techiedesu/FunMCP)](LICENSE)
 
 ### [Install for oh-my-pi, Claude Code or Cursor](#install)
 
-[How it works](#how-it-works) · [Stay in control](#you-stay-in-control) · [Uninstall](#undo-and-uninstall) · [Reference](docs/reference.md) · [Safety](docs/safety.md) · [Development](docs/development.md)
+[How it works](#how-it-works) · [Stay in control](#you-stay-in-control) · [Uninstall](#undo-and-uninstall) · [npm](https://www.npmjs.com/package/funmcp) · [Reference](docs/reference.md) · [Safety](docs/safety.md) · [Development](docs/development.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/tools-dark.svg">
@@ -30,7 +31,7 @@ FunMCP sits in front of your MCP servers, and your coding agent gets back only w
 **oh-my-pi**
 
 ```sh
-omp plugin install https://github.com/techiedesu/FunMCP/releases/download/v0.4.0/funmcp.tgz
+omp plugin install funmcp
 ```
 
 Then run `/funmcp setup` in a session and restart oh-my-pi.
@@ -38,7 +39,7 @@ Then run `/funmcp setup` in a session and restart oh-my-pi.
 **Claude Code or Cursor** (needs Node.js 22 or later)
 
 ```sh
-npx -y https://github.com/techiedesu/FunMCP/releases/download/v0.4.0/funmcp.tgz setup
+npx -y funmcp@latest setup
 ```
 
 Then restart the client. Releases run on Windows and Linux (x64) and on Macs with Apple silicon. For any other MCP client use `install` instead of `setup` and add the server it prints ([settings](docs/reference.md#settings), [checksums](docs/reference.md#checksums)).
@@ -48,7 +49,7 @@ Then restart the client. Releases run on Windows and Linux (x64) and on Macs wit
 
 Paste this:
 
-> Set up FunMCP. In oh-my-pi run `omp plugin install https://github.com/techiedesu/FunMCP/releases/download/v0.4.0/funmcp.tgz`; in Claude Code or Cursor run `npx -y https://github.com/techiedesu/FunMCP/releases/download/v0.4.0/funmcp.tgz --version` to fetch it. Then ask me to run setup myself and choose: `/funmcp setup` in oh-my-pi, otherwise that `npx` command with `setup` in my own terminal. Do not run it for me.
+> Set up FunMCP. In oh-my-pi run `omp plugin install funmcp`; in Claude Code or Cursor run `npx -y funmcp@latest --version` to fetch it. Then ask me to run setup myself and choose: `/funmcp setup` in oh-my-pi, otherwise that `npx` command with `setup` in my own terminal. Do not run it for me.
 
 </details>
 
@@ -85,7 +86,7 @@ You choose which servers and tools the agent may use. FunMCP cannot stop other p
 oh-my-pi: `/funmcp undo`, then `omp plugin uninstall funmcp`. Elsewhere:
 
 ```sh
-npx -y https://github.com/techiedesu/FunMCP/releases/download/v0.4.0/funmcp.tgz undo
+npx -y funmcp@latest undo
 ```
 
 ---
