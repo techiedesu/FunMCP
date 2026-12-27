@@ -169,7 +169,8 @@ test('Pi: a gateway that dies says the outcome is unknown and is replaced, never
     const lost = await use('funmcp_execute', ${remove}).then(() => 'answered', error => error.message);
     const next = await use('funmcp_execute', { code: 'return 1 + 1;' });
     return { lost, next: next.content[0].text, gateways: started.length };`);
-  assert.match(result.lost, /gateway stopped .*read the current state before repeating/);
+  // The whole message: a log or stack trace would bury the warning.
+  assert.match(result.lost, /^The FunMCP gateway stopped \([^)]*\)\. If a script was running, its calls may have happened: read the current state before repeating anything\.$/);
   assert.equal(result.next, '2');
   assert.equal(result.gateways, 2);
   assert.equal((await calls()).filter(call => call.name === 'delete_record').length, 0);
