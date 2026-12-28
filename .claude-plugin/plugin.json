@@ -1,6 +1,6 @@
 {
   "name": "funmcp",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "description": "FunMCP development and release skills",
   "skills": ["./.agents/skills/"]
 }
