@@ -5,8 +5,8 @@
 | In Pi and oh-my-pi | In a terminal | What it does |
 | --- | --- | --- |
 | `/funmcp setup` | `setup` | Find your MCP servers, choose which go behind FunMCP, move them. |
-| `/funmcp status [file]` | `status` | Which servers are reachable, how many tools ask first or are blocked, whether the settings changed. |
-| `/funmcp accept [file]` | `accept` | Show new or changed tools and edited settings, and allow them. |
+| `/funmcp status [file]` | `status [file]` | Which servers are reachable, how many tools ask first or are blocked, whether the settings changed. |
+| `/funmcp accept [file]` | `accept [file]` | Show new or changed tools and edited settings, and allow them. |
 | `/funmcp undo` | `undo` | Reverse the last setup or upgrade. |
 | `/funmcp log` | `log` | Recent calls. |
 | | `upgrade` | Move an existing `funmcp` registration to this version. |
@@ -20,11 +20,13 @@ npx -y funmcp@latest status
 
 `setup` and `install` leave a copy in `funmcp/versions` under `%LOCALAPPDATA%` (Windows) or `~/.local/share`; `node "<that copy>/bin/funmcp.mjs" status` runs it without downloading again. The messages FunMCP prints name the command that fits your installation.
 
-Options for the terminal: `--client omp|claude|cursor`, `--config <file>` (that client's configuration), `--policy <file>` (the settings `status` and `accept` act on; `FUNMCP_CONFIG` does the same), `--expose <name>` (include a server you switched off in the client), `--count <n>` (log), `--yes` (unattended).
+Options for the terminal: `--client omp|claude|cursor`, `--config <file>` (that client's configuration), `--policy <file>` (the settings `status` and `accept` act on; naming the file after the command or in `FUNMCP_CONFIG` does the same), `--expose <name>` (include a server you switched off in the client), `--count <n>` (log), `--yes` (unattended).
 
 `setup`, `upgrade`, `accept` and `undo` change settings and need a person at a terminal or at the dialogs of Pi or oh-my-pi. Pi is set up only from a session, because it needs the extension. There the whole list is shown, in pages, before the question.
 
 For unattended installs that you script yourself, `--yes` takes the default answers: all supported servers, ask before irreversible actions, and do not accept anything that changed on a server already behind FunMCP. Only `accept --yes` accepts changes.
+
+`accept` names the servers it could not reach; run it again once they answer. After accepting tools it starts the servers once more and names those whose definition changed again. That is usually a fault in the server, such as a list in random order: update it, because accepting again does not last. `mcp-atlassian` before 0.24.0 does this with four Jira tools.
 
 ## Upgrading
 

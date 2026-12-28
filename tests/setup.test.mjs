@@ -311,6 +311,58 @@ test('status and accept act on the settings they are pointed at, and say which',
   assert.equal(JSON.parse(await readFile(configPath, 'utf8')).mcpServers.funmcp.env?.FUNMCP_CONFIG, undefined);
 });
 
+test('a settings file after the command is used, and an argument without a meaning is refused', async t => {
+  const { dir, home, books, env, setup, json } = await installation(t);
+  setup();
+  const accepted = await json(join(home, 'policy.reviewed.json'));
+  const path = join(dir, 'named.json');
+  await writeFile(path, JSON.stringify({ servers: [{ name: 'books', ...books, allow: ['lookup'] }] }));
+  const cli = (...args) => spawnSync(process.execPath, [join(root, 'bin/funmcp.mjs'), ...args], { env, encoding: 'utf8', timeout: process.env.CI ? 240_000 : 60_000 });
+  const done = cli('accept', path, '--yes');
+  assert.equal(done.status, 0, done.stderr);
+  assert(done.stdout.includes(`Settings: ${path}`), done.stdout);
+  assert.match(cli('status', path).stdout, /books: reachable, 1 tools usable\./);
+  assert.deepEqual(await json(join(home, 'policy.reviewed.json')), accepted);
+  for (const args of [['accept', path, 'second', '--yes'], ['accept', path, '--policy', path, '--yes'], ['undo', path, '--yes']]) {
+    const refused = cli(...args);
+    assert.equal(refused.status, 1, args.join(' '));
+    assert.match(refused.stderr, /Unexpected argument/);
+  }
+  assert.deepEqual(await json(join(home, 'policy.reviewed.json')), accepted);
+});
+
+test('accept says which servers it could not ask', async t => {
+  const { dir, home, run, setup, setVersion, json } = await installation(t);
+  setup();
+  const policyPath = join(home, 'policy.json');
+  await rm(join(dir, 'state.json'));
+  const idle = run('accept', '--yes');
+  assert.match(idle, /books: not reachable, .*cannot be looked at or accepted now/);
+  assert.match(idle, /Nothing else to accept\. Run accept again when books can be reached\./);
+
+  const edited = await json(policyPath);
+  edited.servers[0].deny = ['unlisted'];
+  await writeFile(policyPath, JSON.stringify(edited));
+  assert.match(run('accept', '--yes'), /Accepted\. Run accept again when books can be reached\./);
+
+  await setVersion(1);
+  assert.match(run('accept', '--yes'), /\nNothing to accept\./);
+});
+
+test('accept names tools whose definition differs at every start of the server', async t => {
+  const { run, setup, setVersion } = await installation(t);
+  await setVersion(1, { unstable: true });
+  setup();
+  const output = run('accept', '--yes');
+  assert.match(output, /books\/details \(changed\)/);
+  assert.match(output, /Accepted\.\nbooks: details changed again when the server was started once more, so they stay blocked\./);
+
+  await setVersion(1);
+  const settled = run('accept', '--yes');
+  assert.match(settled, /Accepted\./);
+  assert.doesNotMatch(settled, /changed again/);
+});
+
 test('a settings file named by another path still finds the registration that reads it', async t => {
   const { dir, state, env } = await installation(t);
   const own = join(dir, 'owned');
